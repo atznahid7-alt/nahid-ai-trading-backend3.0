@@ -13,22 +13,20 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  if (req.url === "/health" && req.method === "GET") {
+  if (req.url === "/") {
     res.writeHead(200);
     return res.end(JSON.stringify({
-      status: "online",
-      app: "Nahid AI Trading Pro 3.0"
+      app: "Nahid AI Trading Pro 3.0",
+      status: "Online",
+      message: "AI Backend Connected"
     }));
   }
 
-  if (req.url === "/analyze" && req.method === "POST") {
+  if (req.url === "/api/analyze" && req.method === "POST") {
     let body = "";
 
     req.on("data", chunk => {
       body += chunk;
-      if (body.length > 100000) {
-        req.destroy();
-      }
     });
 
     req.on("end", () => {
@@ -39,27 +37,29 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({
           success: true,
           market: data.market || "Unknown",
-          candlesReceived: Array.isArray(data.candles)
-            ? data.candles.length
-            : 0,
-          message: "Data received. AI analysis integration is pending.",
-          tradingEnabled: false
+          signal: "WAIT",
+          confidence: 0,
+          message: "Real AI analysis is not configured yet."
         }));
       } catch (error) {
         res.writeHead(400);
         res.end(JSON.stringify({
           success: false,
-          error: "Invalid JSON data"
+          message: "Invalid JSON"
         }));
       }
     });
+
     return;
   }
 
   res.writeHead(404);
-  res.end(JSON.stringify({ error: "Route not found" }));
+  res.end(JSON.stringify({
+    success: false,
+    message: "API Not Found"
+  }));
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log("Nahid AI Trading Pro 3.0 server running on port " + PORT);
+server.listen(PORT, () => {
+  console.log("Nahid AI Trading Pro 3.0 running on port " + PORT);
 });
