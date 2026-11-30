@@ -1,0 +1,12 @@
+{
+  "name": "nahid-ai-trading-backend",
+  "version": "3.0.0",
+  "description": "Nahid AI Trading Pro Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
