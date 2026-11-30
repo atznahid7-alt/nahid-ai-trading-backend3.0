@@ -3,7 +3,7 @@ const http = require("http");
 const PORT = process.env.PORT || 3000;
 
 const server = http.createServer((req, res) => {
-  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -13,7 +13,9 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  if (req.url === "/") {
+  const path = new URL(req.url, "http://localhost").pathname;
+
+  if (req.method === "GET" && path === "/") {
     res.writeHead(200);
     return res.end(JSON.stringify({
       app: "Nahid AI Trading Pro 3.0",
@@ -22,16 +24,19 @@ const server = http.createServer((req, res) => {
     }));
   }
 
-  if (req.url === "/api/analyze" && req.method === "POST") {
+  if (req.method === "POST" && path === "/api/analyze") {
     let body = "";
 
     req.on("data", chunk => {
       body += chunk;
+      if (body.length > 100000) {
+        req.destroy();
+      }
     });
 
     req.on("end", () => {
       try {
-        const data = JSON.parse(body);
+        const data = JSON.parse(body || "{}");
 
         res.writeHead(200);
         res.end(JSON.stringify({
@@ -39,7 +44,7 @@ const server = http.createServer((req, res) => {
           market: data.market || "Unknown",
           signal: "WAIT",
           confidence: 0,
-          message: "Real AI analysis is not configured yet."
+          message: "AI analysis is not configured yet."
         }));
       } catch (error) {
         res.writeHead(400);
@@ -56,10 +61,11 @@ const server = http.createServer((req, res) => {
   res.writeHead(404);
   res.end(JSON.stringify({
     success: false,
-    message: "API Not Found"
+    message: "API Not Found",
+    path: path
   }));
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log("Nahid AI Trading Pro 3.0 running on port " + PORT);
 });
